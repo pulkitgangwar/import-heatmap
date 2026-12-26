@@ -1,0 +1,239 @@
+{
+  "name": "import-heatmap",
+  "displayName": "Import Heatmap",
+  "description": "Colors files in the Explorer by how many other files import them, so you can see at a glance which files are risky to touch.",
+  "version": "0.1.0",
+  "publisher": "your-publisher-id",
+  "icon": "images/icon.png",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pulkitgangwar/import-heatmap.git"
+  },
+  "homepage": "https://github.com/pulkitgangwar/import-heatmap#readme",
+  "bugs": {
+    "url": "https://github.com/pulkitgangwar/import-heatmap/issues"
+  },
+  "type": "module",
+  "main": "./dist/extension.cjs",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "imports",
+    "dependencies",
+    "dependents",
+    "heatmap",
+    "refactoring",
+    "typescript",
+    "javascript"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Import Heatmap needs to read files from disk."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "importHeatmap.showImporters",
+        "title": "Show Files That Import This",
+        "category": "Import Heatmap",
+        "enablement": "config.importHeatmap.enabled"
+      },
+      {
+        "command": "importHeatmap.showHottest",
+        "title": "Show Most Imported Files",
+        "category": "Import Heatmap",
+        "enablement": "config.importHeatmap.enabled"
+      },
+      {
+        "command": "importHeatmap.toggle",
+        "title": "Toggle Heatmap",
+        "category": "Import Heatmap"
+      },
+      {
+        "command": "importHeatmap.rescan",
+        "title": "Rescan Workspace",
+        "category": "Import Heatmap",
+        "enablement": "config.importHeatmap.enabled"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "importHeatmap.showImporters",
+          "when": "!explorerResourceIsFolder && resourceScheme == file && config.importHeatmap.enabled",
+          "group": "4_search@9"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "importHeatmap.showImporters",
+          "when": "resourceScheme == file && config.importHeatmap.enabled",
+          "group": "3_open@9"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Import Heatmap",
+      "properties": {
+        "importHeatmap.enabled": {
+          "type": "boolean",
+          "default": true,
+          "order": 0,
+          "description": "Color files in the Explorer by how many other files import them."
+        },
+        "importHeatmap.metric": {
+          "type": "string",
+          "enum": [
+            "direct",
+            "transitive"
+          ],
+          "enumDescriptions": [
+            "Count the files that import this file themselves.",
+            "Count every file that reaches this one through any chain of imports. Useful when a codebase imports through index files."
+          ],
+          "default": "direct",
+          "order": 1,
+          "description": "What the color and badge are based on. The hover always shows both numbers."
+        },
+        "importHeatmap.thresholds": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 1
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "default": [
+            1,
+            3,
+            10,
+            25
+          ],
+          "order": 2,
+          "markdownDescription": "The smallest count for each of the four heat levels, coolest first. Colors can be changed with `workbench.colorCustomizations` and the keys `importHeatmap.level1` to `importHeatmap.level4`."
+        },
+        "importHeatmap.showBadge": {
+          "type": "boolean",
+          "default": true,
+          "order": 3,
+          "markdownDescription": "Show the count next to the file name. VS Code allows two characters, so 100 or more is shown as `!!`; hover for the exact number."
+        },
+        "importHeatmap.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/node_modules/**",
+            "**/.git/**",
+            "**/dist/**",
+            "**/build/**",
+            "**/out/**",
+            "**/coverage/**",
+            "**/.next/**",
+            "**/.nuxt/**",
+            "**/.svelte-kit/**",
+            "**/.turbo/**",
+            "**/.expo/**"
+          ],
+          "scope": "resource",
+          "order": 4,
+          "markdownDescription": "Files to leave out completely. They get no color, and their imports are not counted. For example, add `**/*.test.*` to stop tests from adding to the count."
+        },
+        "importHeatmap.useGitignore": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "order": 5,
+          "markdownDescription": "Also leave out files ignored by `.gitignore`."
+        },
+        "importHeatmap.aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "scope": "resource",
+          "order": 6,
+          "markdownDescription": "Extra import aliases, relative to the workspace folder, for example `{ \"@/*\": \"src/*\" }`. Only needed when an alias is defined just in a bundler config; `paths` in `tsconfig.json` and `jsconfig.json` are read automatically."
+        }
+      }
+    },
+    "colors": [
+      {
+        "id": "importHeatmap.level1",
+        "description": "Import Heatmap: files with few importers.",
+        "defaults": {
+          "dark": "#7FA8C9",
+          "light": "#3B6A8F",
+          "highContrast": "#9CC9EC",
+          "highContrastLight": "#1F4E73"
+        }
+      },
+      {
+        "id": "importHeatmap.level2",
+        "description": "Import Heatmap: files with some importers.",
+        "defaults": {
+          "dark": "#E3C341",
+          "light": "#7D6200",
+          "highContrast": "#FFE066",
+          "highContrastLight": "#5C4800"
+        }
+      },
+      {
+        "id": "importHeatmap.level3",
+        "description": "Import Heatmap: files with many importers.",
+        "defaults": {
+          "dark": "#F58B2E",
+          "light": "#B04A00",
+          "highContrast": "#FFA04D",
+          "highContrastLight": "#8A3800"
+        }
+      },
+      {
+        "id": "importHeatmap.level4",
+        "description": "Import Heatmap: files that much of the codebase depends on.",
+        "defaults": {
+          "dark": "#FF4F81",
+          "light": "#C2003F",
+          "highContrast": "#FF6B95",
+          "highContrastLight": "#96002F"
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node20 --external:vscode --outfile=dist/extension.cjs",
+    "watch": "npm run build -- --sourcemap --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'test/unit/*.test.ts'",
+    "test:integration": "npm run build && esbuild test/integration/suite.ts --bundle --platform=node --format=cjs --target=node20 --external:vscode --outfile=dist-test/suite.cjs && node test/integration/run.ts",
+    "package": "vsce package --no-dependencies --skip-license",
+    "vscode:prepublish": "npm run typecheck && npm run build -- --minify"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/picomatch": "^4.0.3",
+    "@types/vscode": "^1.90.0",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "ignore": "^7.0.18",
+    "picomatch": "^4.0.7",
+    "typescript": "^7.1.2"
+  }
+}
