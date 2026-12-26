@@ -3,7 +3,7 @@
   "displayName": "Import Heatmap",
   "description": "Colors files in the Explorer by how many other files import them, so you can see at a glance which files are risky to touch.",
   "version": "0.1.0",
-  "publisher": "your-publisher-id",
+  "publisher": "pulkitgangwar",
   "icon": "images/icon.png",
   "private": true,
   "repository": {
